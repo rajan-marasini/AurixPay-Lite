@@ -1,0 +1,23 @@
+package database
+
+import (
+	"log/slog"
+	"os"
+
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/models"
+	"gorm.io/gorm"
+)
+
+func Migrate(db *gorm.DB) {
+	err := db.AutoMigrate(
+		&models.User{},
+	)
+
+	if err != nil {
+		slog.Error("Failed to migrate database", "error", err.Error())
+		os.Exit(1)
+	}
+
+	slog.Info("Database migration completed")
+
+}

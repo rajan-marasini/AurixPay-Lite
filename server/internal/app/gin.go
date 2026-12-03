@@ -21,6 +21,9 @@ func NewGinApp(cfg *config.Config) *AppWrapper {
 	// Initialize a new gin engine
 	r := gin.New()
 
+	// Register middleware
+	registerMiddleware(r)
+
 	//Health check route
 	r.GET("/", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{

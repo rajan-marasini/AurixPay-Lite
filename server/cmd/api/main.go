@@ -12,6 +12,7 @@ import (
 	"github.com/lmittmann/tint"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/app"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/database"
 )
 
 func main() {
@@ -25,6 +26,11 @@ func main() {
 
 	// Loading configuration
 	cfg := config.Load()
+
+	//Connect to a database
+	db := database.ConnectPostgres(cfg)
+	sqlDB, _ := db.DB()
+	defer sqlDB.Close()
 
 	// Creating new gin app
 	app := app.NewGinApp(cfg)

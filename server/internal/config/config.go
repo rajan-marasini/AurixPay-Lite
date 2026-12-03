@@ -9,9 +9,7 @@ import (
 type Config struct {
 	PORT string `env:"PORT,required" envDefault:"8000"`
 
-	ENV_MODE string `env:"ENV_MODE,required" envDefault:"development"`
-
-	DATABASE_URL string `env:"DATABASE_URL"`
+	DATABASE_URL string `env:"DATABASE_URL,required"`
 }
 
 func Load() *Config {
