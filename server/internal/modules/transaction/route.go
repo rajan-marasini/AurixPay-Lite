@@ -5,11 +5,12 @@ import (
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/middleware"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/models"
+	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 )
 
-func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, db *gorm.DB, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db)))
+func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, cfg *config.Config) {
+	h := NewHandler(NewService(NewRepository(db), rdb))
 
 	customerAuth := []gin.HandlerFunc{
 		middleware.IsAuthenticated(cfg),
@@ -29,8 +30,8 @@ func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, 
 	}
 }
 
-func RegisterStaffRoutes(staffGroup *gin.RouterGroup, db *gorm.DB, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db)))
+func RegisterStaffRoutes(staffGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, cfg *config.Config) {
+	h := NewHandler(NewService(NewRepository(db), rdb))
 
 	staff := staffGroup.Group("/transactions")
 	staff.Use(middleware.IsAuthenticated(cfg), middleware.RequireRole(models.RoleStaff))

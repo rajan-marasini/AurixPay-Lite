@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/routes"
+	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 )
 
@@ -18,7 +19,7 @@ type AppWrapper struct {
 	Config *config.Config
 }
 
-func NewGinApp(cfg *config.Config, db *gorm.DB) *AppWrapper {
+func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client) *AppWrapper {
 	if cfg.IsProduction() {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -37,6 +38,31 @@ func NewGinApp(cfg *config.Config, db *gorm.DB) *AppWrapper {
 		})
 	})
 
+	// Health check route
+	r.GET("/health", func(ctx *gin.Context) {
+		if db != nil {
+			sqlDB, err := db.DB()
+			if err != nil || sqlDB.PingContext(ctx.Request.Context()) != nil {
+				ctx.JSON(http.StatusServiceUnavailable, gin.H{
+					"success": false,
+					"status":  "unhealthy",
+				})
+				return
+			}
+		}
+
+		redisStatus := "ok"
+		if rdb == nil || rdb.Ping(ctx.Request.Context()).Err() != nil {
+			redisStatus = "unavailable"
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"success": true,
+			"status":  "ok",
+			"redis":   redisStatus,
+		})
+	})
+
 	// Initialize the AppWrapper
 	app := &AppWrapper{
 		Engine: r,
@@ -51,7 +77,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB) *AppWrapper {
 		},
 	}
 
-	routes.RegisterRoutes(r, db, cfg)
+	routes.RegisterRoutes(r, db, rdb, cfg)
 
 	return app
 }

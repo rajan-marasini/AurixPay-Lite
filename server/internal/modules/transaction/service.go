@@ -5,11 +5,14 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"math"
 	"strings"
 	"time"
 
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/cache"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/models"
+	"github.com/redis/go-redis/v9"
 )
 
 const (
@@ -27,10 +30,11 @@ type Service interface {
 
 type service struct {
 	repo Repository
+	rdb  *redis.Client
 }
 
-func NewService(repo Repository) Service {
-	return &service{repo: repo}
+func NewService(repo Repository, rdb *redis.Client) Service {
+	return &service{repo: repo, rdb: rdb}
 }
 
 func (s *service) Transfer(ctx context.Context, userID string, req *CreateTransferRequest) (*TransactionResponse, error) {
@@ -83,8 +87,17 @@ func (s *service) Transfer(ctx context.Context, userID string, req *CreateTransf
 		Status:                   models.TransactionStatusCompleted,
 	}
 
-	if err := s.repo.ExecuteTransfer(ctx, userID, txModel); err != nil {
+	recipientUserID, err := s.repo.ExecuteTransfer(ctx, userID, txModel)
+	if err != nil {
 		return nil, err
+	}
+
+	keys := []string{cache.DashboardKey(userID)}
+	if recipientUserID != "" && recipientUserID != userID {
+		keys = append(keys, cache.DashboardKey(recipientUserID))
+	}
+	if err := cache.Delete(ctx, s.rdb, keys...); err != nil {
+		slog.Warn("failed to invalidate dashboard cache", "error", err)
 	}
 
 	return toTransactionResponse(txModel), nil
@@ -145,6 +158,12 @@ func (s *service) ReviewTransaction(ctx context.Context, staffUserID, txID strin
 	}
 	if updated == nil {
 		return nil, ErrTransactionNotFound
+	}
+
+	if ownerUserID, err := s.repo.FindUserIDByAccountID(ctx, updated.SenderAccountID); err == nil && ownerUserID != "" {
+		if err := cache.Delete(ctx, s.rdb, cache.DashboardKey(ownerUserID)); err != nil {
+			slog.Warn("failed to invalidate dashboard cache", "error", err)
+		}
 	}
 
 	return toTransactionResponse(updated), nil

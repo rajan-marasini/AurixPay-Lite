@@ -14,6 +14,8 @@ type Config struct {
 
 	DATABASE_URL string `env:"DATABASE_URL,required"`
 
+	REDIS_URL string `env:"REDIS_URL" envDefault:"redis://localhost:6379/0"`
+
 	JWT_SECRET string `env:"JWT_SECRET,required"`
 }
 

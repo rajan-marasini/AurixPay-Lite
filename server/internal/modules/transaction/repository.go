@@ -14,8 +14,9 @@ import (
 
 type Repository interface {
 	FindAccountByUserID(ctx context.Context, userID string) (*models.Account, error)
+	FindUserIDByAccountID(ctx context.Context, accountID string) (string, error)
 	FindBeneficiaryByIDAndUserID(ctx context.Context, beneficiaryID, userID string) (*models.Beneficiary, error)
-	ExecuteTransfer(ctx context.Context, userID string, tx *models.Transaction) error
+	ExecuteTransfer(ctx context.Context, userID string, tx *models.Transaction) (string, error)
 	ListCustomerTransactions(ctx context.Context, accountID string, filter CustomerTransactionFilter) ([]models.Transaction, int64, error)
 	ListAllTransactions(ctx context.Context, filter StaffTransactionFilter) ([]models.Transaction, int64, error)
 	UpdateTransactionStatus(ctx context.Context, txID string, status models.TransactionStatus, reviewerID string, reviewedAt time.Time) (*models.Transaction, error)
@@ -38,6 +39,15 @@ func (r *repository) FindAccountByUserID(ctx context.Context, userID string) (*m
 	return &acc, err
 }
 
+func (r *repository) FindUserIDByAccountID(ctx context.Context, accountID string) (string, error) {
+	var acc models.Account
+	err := r.db.WithContext(ctx).Select("user_id").Where("id = ?", accountID).First(&acc).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return "", nil
+	}
+	return acc.UserID, err
+}
+
 func (r *repository) FindBeneficiaryByIDAndUserID(ctx context.Context, beneficiaryID, userID string) (*models.Beneficiary, error) {
 	var b models.Beneficiary
 	err := r.db.WithContext(ctx).Where("id = ? AND user_id = ?", beneficiaryID, userID).First(&b).Error
@@ -47,8 +57,10 @@ func (r *repository) FindBeneficiaryByIDAndUserID(ctx context.Context, beneficia
 	return &b, err
 }
 
-func (r *repository) ExecuteTransfer(ctx context.Context, userID string, txModel *models.Transaction) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+func (r *repository) ExecuteTransfer(ctx context.Context, userID string, txModel *models.Transaction) (string, error) {
+	var recipientUserID string
+
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var sender models.Account
 		err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("user_id = ?", userID).First(&sender).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -79,6 +91,7 @@ func (r *repository) ExecuteTransfer(ctx context.Context, userID string, txModel
 			if err := tx.Model(&recipient).Update("balance", newRecipientBalance).Error; err != nil {
 				return err
 			}
+			recipientUserID = recipient.UserID
 		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return err
 		}
@@ -87,6 +100,8 @@ func (r *repository) ExecuteTransfer(ctx context.Context, userID string, txModel
 		txModel.Currency = sender.Currency
 		return tx.Create(txModel).Error
 	})
+
+	return recipientUserID, err
 }
 
 func (r *repository) ListCustomerTransactions(ctx context.Context, accountID string, filter CustomerTransactionFilter) ([]models.Transaction, int64, error) {

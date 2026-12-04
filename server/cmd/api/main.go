@@ -32,8 +32,14 @@ func main() {
 	sqlDB, _ := db.DB()
 	defer sqlDB.Close()
 
+	// Connect to Redis
+	rdb := database.ConnectRedis(cfg)
+	if rdb != nil {
+		defer rdb.Close()
+	}
+
 	// Creating new gin app
-	app := app.NewGinApp(cfg, db)
+	app := app.NewGinApp(cfg, db, rdb)
 
 	// Starting server in a goroutine
 	go func() {

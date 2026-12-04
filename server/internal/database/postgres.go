@@ -17,11 +17,11 @@ func ConnectPostgres(cfg *config.Config) *gorm.DB {
 	})
 
 	if err != nil {
-		slog.Error("Failed to connect to database", "error", err.Error())
+		slog.Error("Failed to connect to PostgreSQL", "error", err.Error())
 		os.Exit(1)
 	}
 
-	slog.Info("Successfully connected to database")
+	slog.Info("Successfully connected to PostgreSQL")
 
 	return db
 }
