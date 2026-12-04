@@ -1,0 +1,19 @@
+package account
+
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/middleware"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/models"
+	"gorm.io/gorm"
+)
+
+func RegisterDashboardRoutes(router *gin.RouterGroup, db *gorm.DB, cfg *config.Config) {
+	h := NewHandler(NewService(NewRepository(db)))
+
+	protected := router.Group("")
+	protected.Use(middleware.IsAuthenticated(cfg), middleware.RequireRole(models.RoleCustomer))
+	{
+		protected.GET("", h.GetDashboard)
+	}
+}

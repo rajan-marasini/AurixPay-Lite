@@ -3,7 +3,10 @@ package routes
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/modules/account"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/modules/auth"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/modules/beneficiary"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/modules/transaction"
 	"gorm.io/gorm"
 )
 
@@ -14,4 +17,8 @@ func RegisterRoutes(r *gin.Engine, db *gorm.DB, cfg *config.Config) {
 	authGroup := v1.Group("/auth")
 	auth.RegisterAuthRoute(authGroup, db, cfg)
 
+	account.RegisterDashboardRoutes(v1.Group("/dashboard"), db, cfg)
+	beneficiary.RegisterBeneficiaryRoutes(v1.Group("/beneficiaries"), db, cfg)
+	transaction.RegisterCustomerRoutes(v1.Group("/transfers"), v1.Group("/transactions"), db, cfg)
+	transaction.RegisterStaffRoutes(v1.Group("/staff"), db, cfg)
 }
