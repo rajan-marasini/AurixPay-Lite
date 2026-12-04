@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/config"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/routes"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/search"
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 )
@@ -19,7 +20,7 @@ type AppWrapper struct {
 	Config *config.Config
 }
 
-func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client) *AppWrapper {
+func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client, searchClient *search.Client) *AppWrapper {
 	if cfg.IsProduction() {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -34,7 +35,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client) *AppWrapper {
 	r.GET("/", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{
 			"success": true,
-			"message": "Welcome to AurixPay-Lite/server API",
+			"message": "Welcome to AurixPay-Lite/account-service API",
 		})
 	})
 
@@ -56,10 +57,16 @@ func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client) *AppWrapper {
 			redisStatus = "unavailable"
 		}
 
+		opensearchStatus := "ok"
+		if searchClient == nil || searchClient.Ping(ctx.Request.Context()) != nil {
+			opensearchStatus = "unavailable"
+		}
+
 		ctx.JSON(http.StatusOK, gin.H{
-			"success": true,
-			"status":  "ok",
-			"redis":   redisStatus,
+			"success":    true,
+			"status":     "ok",
+			"redis":      redisStatus,
+			"opensearch": opensearchStatus,
 		})
 	})
 
@@ -77,7 +84,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client) *AppWrapper {
 		},
 	}
 
-	routes.RegisterRoutes(r, db, rdb, cfg)
+	routes.RegisterRoutes(r, db, rdb, searchClient, cfg)
 
 	return app
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/cache"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/events"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/models"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/search"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -33,10 +34,11 @@ type service struct {
 	repo      Repository
 	rdb       *redis.Client
 	publisher events.Publisher
+	search    *search.Client
 }
 
-func NewService(repo Repository, rdb *redis.Client, publisher events.Publisher) Service {
-	return &service{repo: repo, rdb: rdb, publisher: publisher}
+func NewService(repo Repository, rdb *redis.Client, publisher events.Publisher, searchClient *search.Client) Service {
+	return &service{repo: repo, rdb: rdb, publisher: publisher, search: searchClient}
 }
 
 func (s *service) Transfer(ctx context.Context, userID string, req *CreateTransferRequest) (*TransactionResponse, error) {
@@ -122,6 +124,12 @@ func (s *service) Transfer(ctx context.Context, userID string, req *CreateTransf
 		}
 	}
 
+	if s.search != nil {
+		if err := s.search.IndexTransaction(ctx, txModel); err != nil {
+			slog.Warn("failed to index transaction in opensearch", "error", err)
+		}
+	}
+
 	return toTransactionResponse(txModel), nil
 }
 
@@ -136,6 +144,14 @@ func (s *service) ListCustomerTransactions(ctx context.Context, userID string, f
 
 	filter.Page, filter.Limit = normalizePagination(filter.Page, filter.Limit)
 	filter.Query = strings.TrimSpace(filter.Query)
+
+	if filter.Query != "" && s.search != nil {
+		items, total, err := s.search.SearchCustomerTransactions(ctx, acc.ID, filter.Query, filter.Page, filter.Limit)
+		if err == nil {
+			return toPaginatedResponse(items, filter.Page, filter.Limit, total), nil
+		}
+		slog.Warn("opensearch query failed, falling back to PostgreSQL", "error", err)
+	}
 
 	items, total, err := s.repo.ListCustomerTransactions(ctx, acc.ID, filter)
 	if err != nil {
@@ -185,6 +201,12 @@ func (s *service) ReviewTransaction(ctx context.Context, staffUserID, txID strin
 	if ownerUserID, err := s.repo.FindUserIDByAccountID(ctx, updated.SenderAccountID); err == nil && ownerUserID != "" {
 		if err := cache.Delete(ctx, s.rdb, cache.DashboardKey(ownerUserID)); err != nil {
 			slog.Warn("failed to invalidate dashboard cache", "error", err)
+		}
+	}
+
+	if s.search != nil {
+		if err := s.search.IndexTransaction(ctx, updated); err != nil {
+			slog.Warn("failed to update transaction in opensearch", "error", err)
 		}
 	}
 

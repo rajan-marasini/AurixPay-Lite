@@ -13,6 +13,7 @@ import (
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/app"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/config"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/database"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/search"
 )
 
 func main() {
@@ -38,8 +39,12 @@ func main() {
 		defer rdb.Close()
 	}
 
+	// Connect to OpenSearch and sync existing transactions
+	searchClient := search.NewClient(cfg)
+	search.SyncTransactionsFromDB(searchClient, db)
+
 	// Creating new gin app
-	app := app.NewGinApp(cfg, db, rdb)
+	app := app.NewGinApp(cfg, db, rdb, searchClient)
 
 	// Starting server in a goroutine
 	go func() {

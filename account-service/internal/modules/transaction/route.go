@@ -6,14 +6,14 @@ import (
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/events"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/middleware"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/models"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/search"
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 )
 
-func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, cfg *config.Config) {
-
+func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, searchClient *search.Client, cfg *config.Config) {
 	publisher := events.NewRedisStreamPublisher(rdb)
-	h := NewHandler(NewService(NewRepository(db), rdb, publisher))
+	h := NewHandler(NewService(NewRepository(db), rdb, publisher, searchClient))
 
 	customerAuth := []gin.HandlerFunc{
 		middleware.IsAuthenticated(cfg),
@@ -33,8 +33,8 @@ func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, 
 	}
 }
 
-func RegisterStaffRoutes(staffGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db), rdb, nil))
+func RegisterStaffRoutes(staffGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, searchClient *search.Client, cfg *config.Config) {
+	h := NewHandler(NewService(NewRepository(db), rdb, nil, searchClient))
 
 	staff := staffGroup.Group("/transactions")
 	staff.Use(middleware.IsAuthenticated(cfg), middleware.RequireRole(models.RoleStaff))

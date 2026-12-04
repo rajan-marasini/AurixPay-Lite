@@ -16,6 +16,10 @@ type Config struct {
 
 	REDIS_URL string `env:"REDIS_URL" envDefault:"redis://localhost:6379/0"`
 
+	OPENSEARCH_URL      string `env:"OPENSEARCH_URL" envDefault:"http://localhost:9200"`
+	OPENSEARCH_USERNAME string `env:"OPENSEARCH_USERNAME"`
+	OPENSEARCH_PASSWORD string `env:"OPENSEARCH_PASSWORD"`
+
 	JWT_SECRET string `env:"JWT_SECRET,required"`
 }
 
