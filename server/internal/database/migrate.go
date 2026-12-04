@@ -11,6 +11,9 @@ import (
 func Migrate(db *gorm.DB) {
 	err := db.AutoMigrate(
 		&models.User{},
+		&models.Account{},
+		&models.Beneficiary{},
+		&models.Transaction{},
 	)
 
 	if err != nil {
