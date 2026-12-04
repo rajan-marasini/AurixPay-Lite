@@ -33,7 +33,7 @@ func main() {
 	defer sqlDB.Close()
 
 	// Creating new gin app
-	app := app.NewGinApp(cfg)
+	app := app.NewGinApp(cfg, db)
 
 	// Starting server in a goroutine
 	go func() {

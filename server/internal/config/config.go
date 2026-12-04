@@ -2,6 +2,7 @@ package config
 
 import (
 	"log"
+	"strings"
 
 	"github.com/caarlos0/env"
 )
@@ -9,7 +10,15 @@ import (
 type Config struct {
 	PORT string `env:"PORT,required" envDefault:"8000"`
 
+	ENV_MODE string `env:"ENV_MODE" envDefault:"debug"`
+
 	DATABASE_URL string `env:"DATABASE_URL,required"`
+
+	JWT_SECRET string `env:"JWT_SECRET,required"`
+}
+
+func (c *Config) IsProduction() bool {
+	return strings.EqualFold(c.ENV_MODE, "release") || strings.EqualFold(c.ENV_MODE, "production")
 }
 
 func Load() *Config {

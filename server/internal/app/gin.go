@@ -8,6 +8,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/routes"
+	"gorm.io/gorm"
 )
 
 type AppWrapper struct {
@@ -16,7 +18,10 @@ type AppWrapper struct {
 	Config *config.Config
 }
 
-func NewGinApp(cfg *config.Config) *AppWrapper {
+func NewGinApp(cfg *config.Config, db *gorm.DB) *AppWrapper {
+	if cfg.IsProduction() {
+		gin.SetMode(gin.ReleaseMode)
+	}
 
 	// Initialize a new gin engine
 	r := gin.New()
@@ -45,6 +50,8 @@ func NewGinApp(cfg *config.Config) *AppWrapper {
 			IdleTimeout:       60 * time.Second,
 		},
 	}
+
+	routes.RegisterRoutes(r, db, cfg)
 
 	return app
 }
