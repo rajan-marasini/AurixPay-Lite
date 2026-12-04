@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/cache"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/events"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/models"
 	"github.com/redis/go-redis/v9"
 )
@@ -29,12 +30,13 @@ type Service interface {
 }
 
 type service struct {
-	repo Repository
-	rdb  *redis.Client
+	repo      Repository
+	rdb       *redis.Client
+	publisher events.Publisher
 }
 
-func NewService(repo Repository, rdb *redis.Client) Service {
-	return &service{repo: repo, rdb: rdb}
+func NewService(repo Repository, rdb *redis.Client, publisher events.Publisher) Service {
+	return &service{repo: repo, rdb: rdb, publisher: publisher}
 }
 
 func (s *service) Transfer(ctx context.Context, userID string, req *CreateTransferRequest) (*TransactionResponse, error) {
@@ -98,6 +100,26 @@ func (s *service) Transfer(ctx context.Context, userID string, req *CreateTransf
 	}
 	if err := cache.Delete(ctx, s.rdb, keys...); err != nil {
 		slog.Warn("failed to invalidate dashboard cache", "error", err)
+	}
+
+	if s.publisher != nil {
+		err := s.publisher.PublishTransferCompleted(ctx, events.TransferCompletedEvent{
+			EventType:                events.EventTransferCompleted,
+			TransactionID:            txModel.ID,
+			ReferenceNumber:          txModel.ReferenceNumber,
+			SenderUserID:             userID,
+			SenderAccountID:          txModel.SenderAccountID,
+			RecipientUserID:          recipientUserID,
+			BeneficiaryName:          txModel.BeneficiaryName,
+			BeneficiaryAccountNumber: txModel.BeneficiaryAccountNumber,
+			Amount:                   txModel.Amount,
+			Currency:                 txModel.Currency,
+			Description:              txModel.Description,
+			CreatedAt:                txModel.CreatedAt,
+		})
+		if err != nil {
+			slog.Warn("failed to publish transfer completed event", "error", err)
+		}
 	}
 
 	return toTransactionResponse(txModel), nil

@@ -3,6 +3,7 @@ package transaction
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/server/internal/events"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/middleware"
 	"github.com/rajan-marasini/AurixPay-Lite/server/internal/models"
 	"github.com/redis/go-redis/v9"
@@ -10,7 +11,9 @@ import (
 )
 
 func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db), rdb))
+
+	publisher := events.NewRedisStreamPublisher(rdb)
+	h := NewHandler(NewService(NewRepository(db), rdb, publisher))
 
 	customerAuth := []gin.HandlerFunc{
 		middleware.IsAuthenticated(cfg),
@@ -31,7 +34,7 @@ func RegisterCustomerRoutes(transfersGroup, transactionsGroup *gin.RouterGroup, 
 }
 
 func RegisterStaffRoutes(staffGroup *gin.RouterGroup, db *gorm.DB, rdb *redis.Client, cfg *config.Config) {
-	h := NewHandler(NewService(NewRepository(db), rdb))
+	h := NewHandler(NewService(NewRepository(db), rdb, nil))
 
 	staff := staffGroup.Group("/transactions")
 	staff.Use(middleware.IsAuthenticated(cfg), middleware.RequireRole(models.RoleStaff))
