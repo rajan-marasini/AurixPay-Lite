@@ -30,7 +30,7 @@ func (r *repository) CreateUser(ctx context.Context, user *models.User) error {
 func (r *repository) FindByEmail(ctx context.Context, email string) (*models.User, error) {
 	var user models.User
 	normalized := strings.ToLower(strings.TrimSpace(email))
-	err := r.db.WithContext(ctx).Where("LOWER(email) = ?", normalized).First(&user).Error
+	err := r.db.WithContext(ctx).Where("email = ?", normalized).First(&user).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}

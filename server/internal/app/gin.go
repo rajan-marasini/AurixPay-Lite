@@ -29,7 +29,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB) *AppWrapper {
 	// Register middleware
 	registerMiddleware(r)
 
-	//Health check route
+	// Root route
 	r.GET("/", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{
 			"success": true,

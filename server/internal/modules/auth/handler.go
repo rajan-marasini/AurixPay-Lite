@@ -73,7 +73,7 @@ func (h *handler) Login(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "user logged in successfully",
-		"data":    response.User,
+		"data":    response,
 	})
 }
 

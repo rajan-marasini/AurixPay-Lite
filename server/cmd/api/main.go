@@ -29,6 +29,7 @@ func main() {
 
 	//Connect to a database
 	db := database.ConnectPostgres(cfg)
+	database.Migrate(db)
 	sqlDB, _ := db.DB()
 	defer sqlDB.Close()
 

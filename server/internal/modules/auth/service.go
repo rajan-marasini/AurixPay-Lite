@@ -47,6 +47,8 @@ func (s *service) Register(ctx context.Context, req *RegisterRequest) (*Register
 		FullName:     name,
 		Email:        email,
 		PasswordHash: passwordHash,
+		Role:         models.RoleCustomer,
+		IsActive:     true,
 	}
 	if err := s.repo.CreateUser(ctx, user); err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
