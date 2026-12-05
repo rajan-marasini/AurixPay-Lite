@@ -7,6 +7,7 @@ import DashboardView from '@/views/DashboardView.vue'
 import HomePlaceholderView from '@/views/HomePlaceholderView.vue'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
+import TransactionsView from '@/views/TransactionsView.vue'
 import TransferView from '@/views/TransferView.vue'
 
 declare module 'vue-router' {
@@ -62,7 +63,7 @@ const router = createRouter({
         {
           path: 'transactions',
           name: 'transactions',
-          component: HomePlaceholderView,
+          component: TransactionsView,
           meta: { requiresAuth: true, role: 'customer' },
         },
         {
