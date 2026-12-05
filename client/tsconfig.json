@@ -1,5 +1,10 @@
 {
   "files": [],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler"
+  },
   "references": [
     {
       "path": "./tsconfig.node.json"
