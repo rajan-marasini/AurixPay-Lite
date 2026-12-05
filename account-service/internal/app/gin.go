@@ -29,7 +29,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client, searchClient 
 	r := gin.New()
 
 	// Register middleware
-	registerMiddleware(r)
+	registerMiddleware(r, cfg)
 
 	// Root route
 	r.GET("/", func(ctx *gin.Context) {

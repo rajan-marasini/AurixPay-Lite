@@ -2,11 +2,15 @@ package app
 
 import (
 	"github.com/gin-gonic/gin"
-	middleware "github.com/rajan-marasini/AurixPay-Lite/account-service/internal/middleware"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/middleware"
 )
 
-func registerMiddleware(r *gin.Engine) {
+func registerMiddleware(r *gin.Engine, cfg *config.Config) {
 	r.Use(gin.Logger())
-	r.Use(middleware.ErrorHandler())
 	r.Use(gin.Recovery())
+	if cfg.CORS_ALLOWED_ORIGINS != "" {
+		r.Use(middleware.CORS(cfg.CORS_ALLOWED_ORIGINS))
+	}
+	r.Use(middleware.ErrorHandler())
 }
