@@ -11,7 +11,11 @@ import (
 
 func main() {
 	if err := godotenv.Load(); err != nil {
-		slog.Error("Failed to load environment variables", "error", err.Error())
+		slog.Warn("Failed to load environment variables", "error", err.Error())
+	}
+
+	if len(os.Args) < 2 {
+		slog.Error("Missing command argument (expected: migrate or seed)")
 		os.Exit(1)
 	}
 
