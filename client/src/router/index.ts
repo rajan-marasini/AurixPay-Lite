@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AppLayout from '@/components/layout/AppLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { UserRole } from '@/types/api'
+import DashboardView from '@/views/DashboardView.vue'
 import HomePlaceholderView from '@/views/HomePlaceholderView.vue'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
@@ -17,10 +19,6 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      redirect: '/login',
-    },
-    {
       path: '/login',
       name: 'login',
       component: LoginView,
@@ -33,16 +31,51 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: HomePlaceholderView,
-      meta: { requiresAuth: true, role: 'customer' },
-    },
-    {
-      path: '/staff/transactions',
-      name: 'staff-transactions',
-      component: HomePlaceholderView,
-      meta: { requiresAuth: true, role: 'staff' },
+      path: '/',
+      component: AppLayout,
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: '',
+          redirect: '/dashboard',
+        },
+        {
+          path: 'dashboard',
+          name: 'dashboard',
+          component: DashboardView,
+          meta: { requiresAuth: true, role: 'customer' },
+        },
+        {
+          path: 'beneficiaries',
+          name: 'beneficiaries',
+          component: HomePlaceholderView,
+          meta: { requiresAuth: true, role: 'customer' },
+        },
+        {
+          path: 'transfer',
+          name: 'transfer',
+          component: HomePlaceholderView,
+          meta: { requiresAuth: true, role: 'customer' },
+        },
+        {
+          path: 'transactions',
+          name: 'transactions',
+          component: HomePlaceholderView,
+          meta: { requiresAuth: true, role: 'customer' },
+        },
+        {
+          path: 'staff/transactions',
+          name: 'staff-transactions',
+          component: HomePlaceholderView,
+          meta: { requiresAuth: true, role: 'staff' },
+        },
+        {
+          path: 'staff/audit-logs',
+          name: 'staff-audit-logs',
+          component: HomePlaceholderView,
+          meta: { requiresAuth: true, role: 'staff' },
+        },
+      ],
     },
   ],
 })

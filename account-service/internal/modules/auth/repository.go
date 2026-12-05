@@ -2,7 +2,10 @@ package auth
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
+	"fmt"
+	"math/big"
 	"strings"
 
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/models"
@@ -24,7 +27,36 @@ func NewAuthRepository(db *gorm.DB) AuthRepository {
 }
 
 func (r *repository) CreateUser(ctx context.Context, user *models.User) error {
-	return r.db.WithContext(ctx).Create(user).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(user).Error; err != nil {
+			return err
+		}
+
+		if user.Role != models.RoleCustomer {
+			return nil
+		}
+
+		accountNumber, err := generateAccountNumber()
+		if err != nil {
+			return err
+		}
+
+		account := &models.Account{
+			UserID:        user.ID,
+			AccountNumber: accountNumber,
+			Balance:       0,
+			Currency:      "USD",
+		}
+		return tx.Create(account).Error
+	})
+}
+
+func generateAccountNumber() (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(9000000000))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("AXP%010d", n.Int64()+1000000000), nil
 }
 
 func (r *repository) FindByEmail(ctx context.Context, email string) (*models.User, error) {

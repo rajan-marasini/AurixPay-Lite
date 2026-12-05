@@ -16,6 +16,9 @@
   --success: #15803d;
   --success-bg: #f0fdf4;
   --success-border: #bbf7d0;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
 }
 
 @theme inline {
@@ -34,6 +37,9 @@
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
 }
 
 body {
