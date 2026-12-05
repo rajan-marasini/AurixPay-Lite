@@ -1,27 +1,27 @@
 <script setup lang="ts">
 export interface SelectOption {
-  value: string
-  label: string
+  value: string;
+  label: string;
 }
 
 interface Props {
-  id: string
-  label: string
-  options: SelectOption[]
-  placeholder?: string
-  allowEmpty?: boolean
-  error?: string
-  disabled?: boolean
+  id: string;
+  label: string;
+  options: SelectOption[];
+  placeholder?: string;
+  allowEmpty?: boolean;
+  error?: string;
+  disabled?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-  placeholder: 'Select an option',
+  placeholder: "Select an option",
   allowEmpty: false,
-  error: '',
+  error: "",
   disabled: false,
-})
+});
 
-const model = defineModel<string>({ default: '' })
+const model = defineModel<string>({ default: "" });
 </script>
 
 <template>

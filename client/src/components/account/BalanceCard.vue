@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import type { AccountSummary } from '@/types/api'
-import { formatMoney } from '@/utils/format'
+import { RouterLink } from "vue-router";
+import type { AccountSummary } from "@/types/api";
+import { formatMoney } from "@/utils/format";
 
 defineProps<{
-  account: AccountSummary
-}>()
+  account: AccountSummary;
+}>();
 </script>
 
 <template>

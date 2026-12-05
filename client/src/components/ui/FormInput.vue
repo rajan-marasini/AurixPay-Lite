@@ -1,25 +1,25 @@
 <script setup lang="ts">
 interface Props {
-  id: string
-  label: string
-  type?: string
-  step?: string
-  placeholder?: string
-  autocomplete?: string
-  error?: string
-  disabled?: boolean
+  id: string;
+  label: string;
+  type?: string;
+  step?: string;
+  placeholder?: string;
+  autocomplete?: string;
+  error?: string;
+  disabled?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-  type: 'text',
+  type: "text",
   step: undefined,
-  placeholder: '',
-  autocomplete: 'off',
-  error: '',
+  placeholder: "",
+  autocomplete: "off",
+  error: "",
   disabled: false,
-})
+});
 
-const model = defineModel<string | number>({ default: '' })
+const model = defineModel<string | number>({ default: "" });
 </script>
 
 <template>

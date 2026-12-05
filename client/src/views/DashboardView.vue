@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { fetchDashboard, fetchNotifications, markNotificationRead } from '@/api/account'
-import { ApiError } from '@/api/http'
-import BalanceCard from '@/components/account/BalanceCard.vue'
-import TransactionTable from '@/components/transaction/TransactionTable.vue'
-import AlertBanner from '@/components/ui/AlertBanner.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import type { DashboardData, Notification } from '@/types/api'
-import { formatDate } from '@/utils/format'
+import { onMounted, ref } from "vue";
+import { RouterLink } from "vue-router";
+import { fetchDashboard, fetchNotifications, markNotificationRead } from "@/api/account";
+import { ApiError } from "@/api/http";
+import BalanceCard from "@/components/account/BalanceCard.vue";
+import TransactionTable from "@/components/transaction/TransactionTable.vue";
+import AlertBanner from "@/components/ui/AlertBanner.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
+import type { DashboardData, Notification } from "@/types/api";
+import { formatDate } from "@/utils/format";
 
-const dashboard = ref<DashboardData | null>(null)
-const notifications = ref<Notification[]>([])
-const loading = ref(true)
-const errorMessage = ref('')
+const dashboard = ref<DashboardData | null>(null);
+const notifications = ref<Notification[]>([]);
+const loading = ref(true);
+const errorMessage = ref("");
 
 async function loadDashboard(): Promise<void> {
-  loading.value = true
-  errorMessage.value = ''
+  loading.value = true;
+  errorMessage.value = "";
 
   try {
-    dashboard.value = await fetchDashboard()
+    dashboard.value = await fetchDashboard();
   } catch (err) {
     errorMessage.value =
-      err instanceof ApiError ? err.message : 'Unable to load dashboard right now.'
+      err instanceof ApiError ? err.message : "Unable to load dashboard right now.";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 
   try {
-    const notifData = await fetchNotifications(1, 5)
-    notifications.value = notifData.items ?? []
+    const notifData = await fetchNotifications(1, 5);
+    notifications.value = notifData.items ?? [];
   } catch {
     // Non-critical: audit-service notifications do not block core dashboard display.
   }
@@ -38,15 +38,15 @@ async function loadDashboard(): Promise<void> {
 
 async function handleMarkRead(id: string): Promise<void> {
   try {
-    await markNotificationRead(id)
-    const target = notifications.value.find((n) => n.id === id)
-    if (target) target.is_read = true
+    await markNotificationRead(id);
+    const target = notifications.value.find((n) => n.id === id);
+    if (target) target.is_read = true;
   } catch {
     // Ignore transient read-mark error
   }
 }
 
-onMounted(loadDashboard)
+onMounted(loadDashboard);
 </script>
 
 <template>
@@ -63,7 +63,10 @@ onMounted(loadDashboard)
 
     <AlertBanner variant="error" :message="errorMessage" />
 
-    <div v-if="loading && !dashboard" class="rounded-lg border border-border bg-surface p-8 text-center text-sm text-muted">
+    <div
+      v-if="loading && !dashboard"
+      class="rounded-lg border border-border bg-surface p-8 text-center text-sm text-muted"
+    >
       Loading account overview...
     </div>
 
@@ -105,11 +108,7 @@ onMounted(loadDashboard)
               <p class="text-xs text-muted">{{ item.message }}</p>
               <p class="mt-0.5 text-[11px] text-muted">{{ formatDate(item.created_at) }}</p>
             </div>
-            <BaseButton
-              v-if="!item.is_read"
-              variant="secondary"
-              @click="handleMarkRead(item.id)"
-            >
+            <BaseButton v-if="!item.is_read" variant="secondary" @click="handleMarkRead(item.id)">
               Mark read
             </BaseButton>
           </div>

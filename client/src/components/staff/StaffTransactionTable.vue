@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import BaseButton from '@/components/ui/BaseButton.vue'
-import StatusBadge from '@/components/ui/StatusBadge.vue'
-import type { Transaction } from '@/types/api'
-import { formatDate, formatMoney } from '@/utils/format'
+import BaseButton from "@/components/ui/BaseButton.vue";
+import StatusBadge from "@/components/ui/StatusBadge.vue";
+import type { Transaction } from "@/types/api";
+import { formatDate, formatMoney } from "@/utils/format";
 
 defineProps<{
-  transactions: Transaction[]
-  loading?: boolean
-  actingId?: string | null
-}>()
+  transactions: Transaction[];
+  loading?: boolean;
+  actingId?: string | null;
+}>();
 
 const emit = defineEmits<{
-  flag: [id: string]
-  approve: [id: string]
-}>()
+  flag: [id: string];
+  approve: [id: string];
+}>();
 </script>
 
 <template>
@@ -27,7 +27,9 @@ const emit = defineEmits<{
     <div v-else class="overflow-x-auto">
       <table class="w-full min-w-[780px] border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-border bg-surface-muted text-xs font-medium uppercase tracking-wider text-muted">
+          <tr
+            class="border-b border-border bg-surface-muted text-xs font-medium uppercase tracking-wider text-muted"
+          >
             <th class="px-4 py-3">Reference</th>
             <th class="px-4 py-3">Beneficiary</th>
             <th class="px-4 py-3">Created</th>

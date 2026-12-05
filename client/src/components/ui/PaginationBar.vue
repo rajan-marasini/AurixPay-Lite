@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import BaseButton from '@/components/ui/BaseButton.vue'
-import type { PaginationMeta } from '@/types/api'
+import BaseButton from "@/components/ui/BaseButton.vue";
+import type { PaginationMeta } from "@/types/api";
 
 defineProps<{
-  pagination: PaginationMeta
-  loading?: boolean
-}>()
+  pagination: PaginationMeta;
+  loading?: boolean;
+}>();
 
 const emit = defineEmits<{
-  change: [page: number]
-}>()
+  change: [page: number];
+}>();
 </script>
 
 <template>

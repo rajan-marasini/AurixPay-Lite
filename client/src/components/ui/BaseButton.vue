@@ -1,19 +1,19 @@
 <script setup lang="ts">
 interface Props {
-  type?: 'button' | 'submit' | 'reset'
-  variant?: 'primary' | 'secondary' | 'danger'
-  loading?: boolean
-  disabled?: boolean
-  block?: boolean
+  type?: "button" | "submit" | "reset";
+  variant?: "primary" | "secondary" | "danger";
+  loading?: boolean;
+  disabled?: boolean;
+  block?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-  type: 'button',
-  variant: 'primary',
+  type: "button",
+  variant: "primary",
   loading: false,
   disabled: false,
   block: false,
-})
+});
 </script>
 
 <template>

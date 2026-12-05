@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import type { Beneficiary } from '@/types/api'
-import { formatDate } from '@/utils/format'
+import { RouterLink } from "vue-router";
+import BaseButton from "@/components/ui/BaseButton.vue";
+import type { Beneficiary } from "@/types/api";
+import { formatDate } from "@/utils/format";
 
 defineProps<{
-  beneficiaries: Beneficiary[]
-  loading?: boolean
-  deletingId?: string | null
-}>()
+  beneficiaries: Beneficiary[];
+  loading?: boolean;
+  deletingId?: string | null;
+}>();
 
 const emit = defineEmits<{
-  delete: [id: string]
-}>()
+  delete: [id: string];
+}>();
 </script>
 
 <template>
@@ -26,7 +26,9 @@ const emit = defineEmits<{
     <div v-else class="overflow-x-auto">
       <table class="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-border bg-surface-muted text-xs font-medium uppercase tracking-wider text-muted">
+          <tr
+            class="border-b border-border bg-surface-muted text-xs font-medium uppercase tracking-wider text-muted"
+          >
             <th class="px-4 py-3">Name</th>
             <th class="px-4 py-3">Account Number</th>
             <th class="px-4 py-3">Bank</th>

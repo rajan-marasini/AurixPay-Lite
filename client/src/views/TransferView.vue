@@ -1,111 +1,111 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { fetchDashboard } from '@/api/account'
-import { fetchBeneficiaries } from '@/api/beneficiary'
-import { ApiError } from '@/api/http'
-import { createTransfer } from '@/api/transaction'
-import AlertBanner from '@/components/ui/AlertBanner.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import FormInput from '@/components/ui/FormInput.vue'
-import FormSelect from '@/components/ui/FormSelect.vue'
-import { createTransferSchema } from '@/schemas/transfer'
-import type { AccountSummary, Beneficiary, Transaction } from '@/types/api'
-import { formatMoney } from '@/utils/format'
-import { mapZodErrors } from '@/utils/validation'
+import { computed, onMounted, reactive, ref } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import { fetchDashboard } from "@/api/account";
+import { fetchBeneficiaries } from "@/api/beneficiary";
+import { ApiError } from "@/api/http";
+import { createTransfer } from "@/api/transaction";
+import AlertBanner from "@/components/ui/AlertBanner.vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
+import FormInput from "@/components/ui/FormInput.vue";
+import FormSelect from "@/components/ui/FormSelect.vue";
+import { createTransferSchema } from "@/schemas/transfer";
+import type { AccountSummary, Beneficiary, Transaction } from "@/types/api";
+import { formatMoney } from "@/utils/format";
+import { mapZodErrors } from "@/utils/validation";
 
-const route = useRoute()
+const route = useRoute();
 
-const account = ref<AccountSummary | null>(null)
-const beneficiaries = ref<Beneficiary[]>([])
-const loadingData = ref(true)
-const submitting = ref(false)
-const serverError = ref('')
-const completedTransfer = ref<Transaction | null>(null)
+const account = ref<AccountSummary | null>(null);
+const beneficiaries = ref<Beneficiary[]>([]);
+const loadingData = ref(true);
+const submitting = ref(false);
+const serverError = ref("");
+const completedTransfer = ref<Transaction | null>(null);
 
-const beneficiaryId = ref('')
-const amount = ref<string | number>('')
-const description = ref('')
+const beneficiaryId = ref("");
+const amount = ref<string | number>("");
+const description = ref("");
 
 const errors = reactive({
-  beneficiaryId: '',
-  amount: '',
-  description: '',
-})
+  beneficiaryId: "",
+  amount: "",
+  description: "",
+});
 
 const beneficiaryOptions = computed(() =>
   beneficiaries.value.map((b) => ({
     value: b.id,
     label: `${b.name} — ${b.account_number} (${b.bank_name})`,
-  })),
-)
+  }))
+);
 
 async function loadInitialData(): Promise<void> {
-  loadingData.value = true
-  serverError.value = ''
+  loadingData.value = true;
+  serverError.value = "";
 
   try {
     const [dashboardData, beneficiaryData] = await Promise.all([
       fetchDashboard(),
       fetchBeneficiaries(),
-    ])
-    account.value = dashboardData.account
-    beneficiaries.value = beneficiaryData
+    ]);
+    account.value = dashboardData.account;
+    beneficiaries.value = beneficiaryData;
 
-    const preselected = route.query.beneficiary
-    if (typeof preselected === 'string' && beneficiaryData.some((b) => b.id === preselected)) {
-      beneficiaryId.value = preselected
+    const preselected = route.query.beneficiary;
+    if (typeof preselected === "string" && beneficiaryData.some((b) => b.id === preselected)) {
+      beneficiaryId.value = preselected;
     }
   } catch (err) {
     serverError.value =
-      err instanceof ApiError ? err.message : 'Unable to load transfer details right now.'
+      err instanceof ApiError ? err.message : "Unable to load transfer details right now.";
   } finally {
-    loadingData.value = false
+    loadingData.value = false;
   }
 }
 
 async function handleSubmit(): Promise<void> {
-  serverError.value = ''
-  completedTransfer.value = null
-  errors.beneficiaryId = ''
-  errors.amount = ''
-  errors.description = ''
+  serverError.value = "";
+  completedTransfer.value = null;
+  errors.beneficiaryId = "";
+  errors.amount = "";
+  errors.description = "";
 
-  const schema = createTransferSchema(account.value?.balance)
+  const schema = createTransferSchema(account.value?.balance);
   const parsed = schema.safeParse({
     beneficiaryId: beneficiaryId.value,
     amount: amount.value,
     description: description.value,
-  })
+  });
 
   if (!parsed.success) {
-    mapZodErrors(parsed.error.issues, errors)
-    return
+    mapZodErrors(parsed.error.issues, errors);
+    return;
   }
 
-  submitting.value = true
+  submitting.value = true;
   try {
     const tx = await createTransfer({
       beneficiary_id: parsed.data.beneficiaryId,
       amount: parsed.data.amount,
       description: parsed.data.description || undefined,
-    })
+    });
 
-    completedTransfer.value = tx
+    completedTransfer.value = tx;
     if (account.value) {
-      account.value.balance = Math.round((account.value.balance - tx.amount) * 100) / 100
+      account.value.balance = Math.round((account.value.balance - tx.amount) * 100) / 100;
     }
-    amount.value = ''
-    description.value = ''
+    amount.value = "";
+    description.value = "";
   } catch (err) {
     serverError.value =
-      err instanceof ApiError ? err.message : 'Transfer could not be completed. Please try again.'
+      err instanceof ApiError ? err.message : "Transfer could not be completed. Please try again.";
   } finally {
-    submitting.value = false
+    submitting.value = false;
   }
 }
 
-onMounted(loadInitialData)
+onMounted(loadInitialData);
 </script>
 
 <template>
@@ -204,7 +204,7 @@ onMounted(loadInitialData)
           Cancel
         </RouterLink>
         <BaseButton type="submit" :loading="submitting">
-          {{ submitting ? 'Sending...' : 'Send money' }}
+          {{ submitting ? "Sending..." : "Send money" }}
         </BaseButton>
       </div>
     </form>

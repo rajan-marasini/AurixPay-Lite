@@ -1,12 +1,12 @@
 <script setup lang="ts">
 interface Props {
-  variant?: 'error' | 'success'
-  message: string
+  variant?: "error" | "success";
+  message: string;
 }
 
 withDefaults(defineProps<Props>(), {
-  variant: 'error',
-})
+  variant: "error",
+});
 </script>
 
 <template>

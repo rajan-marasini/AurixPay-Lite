@@ -1,39 +1,39 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import FormInput from '@/components/ui/FormInput.vue'
-import FormSelect from '@/components/ui/FormSelect.vue'
-import { staffFilterSchema, type StaffFilterParsed } from '@/schemas/staff'
-import { mapZodErrors } from '@/utils/validation'
+import { reactive, ref } from "vue";
+import BaseButton from "@/components/ui/BaseButton.vue";
+import FormInput from "@/components/ui/FormInput.vue";
+import FormSelect from "@/components/ui/FormSelect.vue";
+import { staffFilterSchema, type StaffFilterParsed } from "@/schemas/staff";
+import { mapZodErrors } from "@/utils/validation";
 
 defineProps<{
-  loading?: boolean
-}>()
+  loading?: boolean;
+}>();
 
 const emit = defineEmits<{
-  apply: [filters: StaffFilterParsed]
-  reset: []
-}>()
+  apply: [filters: StaffFilterParsed];
+  reset: [];
+}>();
 
-const status = ref('')
-const from = ref('')
-const to = ref('')
-const minAmount = ref<string | number>('')
-const maxAmount = ref<string | number>('')
+const status = ref("");
+const from = ref("");
+const to = ref("");
+const minAmount = ref<string | number>("");
+const maxAmount = ref<string | number>("");
 
 const errors = reactive({
-  status: '',
-  from: '',
-  to: '',
-  minAmount: '',
-  maxAmount: '',
-})
+  status: "",
+  from: "",
+  to: "",
+  minAmount: "",
+  maxAmount: "",
+});
 
 const statusOptions = [
-  { value: 'completed', label: 'Completed' },
-  { value: 'flagged', label: 'Flagged' },
-  { value: 'approved', label: 'Approved' },
-]
+  { value: "completed", label: "Completed" },
+  { value: "flagged", label: "Flagged" },
+  { value: "approved", label: "Approved" },
+];
 
 function handleApply(): void {
   const parsed = staffFilterSchema.safeParse({
@@ -42,33 +42,33 @@ function handleApply(): void {
     to: to.value,
     minAmount: minAmount.value,
     maxAmount: maxAmount.value,
-  })
+  });
 
   if (!parsed.success) {
-    mapZodErrors(parsed.error.issues, errors)
-    return
+    mapZodErrors(parsed.error.issues, errors);
+    return;
   }
 
-  errors.status = ''
-  errors.from = ''
-  errors.to = ''
-  errors.minAmount = ''
-  errors.maxAmount = ''
-  emit('apply', parsed.data)
+  errors.status = "";
+  errors.from = "";
+  errors.to = "";
+  errors.minAmount = "";
+  errors.maxAmount = "";
+  emit("apply", parsed.data);
 }
 
 function handleReset(): void {
-  status.value = ''
-  from.value = ''
-  to.value = ''
-  minAmount.value = ''
-  maxAmount.value = ''
-  errors.status = ''
-  errors.from = ''
-  errors.to = ''
-  errors.minAmount = ''
-  errors.maxAmount = ''
-  emit('reset')
+  status.value = "";
+  from.value = "";
+  to.value = "";
+  minAmount.value = "";
+  maxAmount.value = "";
+  errors.status = "";
+  errors.from = "";
+  errors.to = "";
+  errors.minAmount = "";
+  errors.maxAmount = "";
+  emit("reset");
 }
 </script>
 
@@ -132,12 +132,8 @@ function handleReset(): void {
     </div>
 
     <div class="flex items-center justify-end gap-2">
-      <BaseButton variant="secondary" :disabled="loading" @click="handleReset">
-        Reset
-      </BaseButton>
-      <BaseButton type="submit" :loading="loading">
-        Apply filters
-      </BaseButton>
+      <BaseButton variant="secondary" :disabled="loading" @click="handleReset"> Reset </BaseButton>
+      <BaseButton type="submit" :loading="loading"> Apply filters </BaseButton>
     </div>
   </form>
 </template>

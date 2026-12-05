@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import StatusBadge from '@/components/ui/StatusBadge.vue'
-import type { Transaction } from '@/types/api'
-import { formatDate, formatMoney } from '@/utils/format'
+import StatusBadge from "@/components/ui/StatusBadge.vue";
+import type { Transaction } from "@/types/api";
+import { formatDate, formatMoney } from "@/utils/format";
 
 withDefaults(
   defineProps<{
-    transactions: Transaction[]
-    loading?: boolean
-    emptyMessage?: string
+    transactions: Transaction[];
+    loading?: boolean;
+    emptyMessage?: string;
   }>(),
   {
     loading: false,
-    emptyMessage: 'No transactions found.',
-  },
-)
+    emptyMessage: "No transactions found.",
+  }
+);
 </script>
 
 <template>
@@ -27,7 +27,9 @@ withDefaults(
     <div v-else class="overflow-x-auto">
       <table class="w-full min-w-[640px] border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-border bg-surface-muted text-xs font-medium uppercase tracking-wider text-muted">
+          <tr
+            class="border-b border-border bg-surface-muted text-xs font-medium uppercase tracking-wider text-muted"
+          >
             <th class="px-4 py-3">Beneficiary</th>
             <th class="px-4 py-3">Reference</th>
             <th class="px-4 py-3">Date</th>

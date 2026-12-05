@@ -1,56 +1,56 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { deleteBeneficiary, fetchBeneficiaries } from '@/api/beneficiary'
-import { ApiError } from '@/api/http'
-import BeneficiaryForm from '@/components/beneficiary/BeneficiaryForm.vue'
-import BeneficiaryList from '@/components/beneficiary/BeneficiaryList.vue'
-import AlertBanner from '@/components/ui/AlertBanner.vue'
-import type { Beneficiary } from '@/types/api'
+import { onMounted, ref } from "vue";
+import { deleteBeneficiary, fetchBeneficiaries } from "@/api/beneficiary";
+import { ApiError } from "@/api/http";
+import BeneficiaryForm from "@/components/beneficiary/BeneficiaryForm.vue";
+import BeneficiaryList from "@/components/beneficiary/BeneficiaryList.vue";
+import AlertBanner from "@/components/ui/AlertBanner.vue";
+import type { Beneficiary } from "@/types/api";
 
-const beneficiaries = ref<Beneficiary[]>([])
-const loading = ref(true)
-const deletingId = ref<string | null>(null)
-const errorMessage = ref('')
-const successMessage = ref('')
+const beneficiaries = ref<Beneficiary[]>([]);
+const loading = ref(true);
+const deletingId = ref<string | null>(null);
+const errorMessage = ref("");
+const successMessage = ref("");
 
 async function loadBeneficiaries(): Promise<void> {
-  loading.value = true
-  errorMessage.value = ''
+  loading.value = true;
+  errorMessage.value = "";
 
   try {
-    beneficiaries.value = await fetchBeneficiaries()
+    beneficiaries.value = await fetchBeneficiaries();
   } catch (err) {
     errorMessage.value =
-      err instanceof ApiError ? err.message : 'Unable to load beneficiaries right now.'
+      err instanceof ApiError ? err.message : "Unable to load beneficiaries right now.";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function handleCreated(created: Beneficiary): void {
-  beneficiaries.value = [created, ...beneficiaries.value]
-  errorMessage.value = ''
-  successMessage.value = `${created.name} was added to your beneficiaries.`
+  beneficiaries.value = [created, ...beneficiaries.value];
+  errorMessage.value = "";
+  successMessage.value = `${created.name} was added to your beneficiaries.`;
 }
 
 async function handleDelete(id: string): Promise<void> {
-  errorMessage.value = ''
-  successMessage.value = ''
-  deletingId.value = id
+  errorMessage.value = "";
+  successMessage.value = "";
+  deletingId.value = id;
 
   try {
-    await deleteBeneficiary(id)
-    beneficiaries.value = beneficiaries.value.filter((item) => item.id !== id)
-    successMessage.value = 'Beneficiary removed.'
+    await deleteBeneficiary(id);
+    beneficiaries.value = beneficiaries.value.filter((item) => item.id !== id);
+    successMessage.value = "Beneficiary removed.";
   } catch (err) {
     errorMessage.value =
-      err instanceof ApiError ? err.message : 'Unable to delete beneficiary right now.'
+      err instanceof ApiError ? err.message : "Unable to delete beneficiary right now.";
   } finally {
-    deletingId.value = null
+    deletingId.value = null;
   }
 }
 
-onMounted(loadBeneficiaries)
+onMounted(loadBeneficiaries);
 </script>
 
 <template>

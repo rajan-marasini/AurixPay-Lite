@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { TransactionStatus } from '@/types/api'
+import type { TransactionStatus } from "@/types/api";
 
 defineProps<{
-  status: TransactionStatus
-}>()
+  status: TransactionStatus;
+}>();
 </script>
 
 <template>
