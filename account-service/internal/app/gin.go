@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/config"
+	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/openapi"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/routes"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/search"
 	"github.com/redis/go-redis/v9"
@@ -85,6 +86,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client, searchClient 
 	}
 
 	routes.RegisterRoutes(r, db, rdb, searchClient, cfg)
+	openapi.RegisterDocsRoutes(r, !cfg.IsProduction())
 
 	return app
 }

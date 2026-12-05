@@ -26,7 +26,7 @@ func NewGinApp(cfg *config.Config, db *gorm.DB, rdb *redis.Client) *AppWrapper {
 
 	r := gin.New()
 
-	registerMiddleware(r)
+	registerMiddleware(r, cfg)
 
 	r.GET("/", func(ctx *gin.Context) {
 		ctx.JSON(http.StatusOK, gin.H{

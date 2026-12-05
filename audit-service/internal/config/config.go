@@ -12,6 +12,8 @@ type Config struct {
 
 	ENV_MODE string `env:"ENV_MODE" envDefault:"debug"`
 
+	CORS_ALLOWED_ORIGINS string `env:"CORS_ALLOWED_ORIGINS" envDefault:"http://localhost:5173,http://localhost:8000"`
+
 	DATABASE_URL string `env:"DATABASE_URL,required"`
 
 	REDIS_URL string `env:"REDIS_URL" envDefault:"redis://localhost:6379/0"`

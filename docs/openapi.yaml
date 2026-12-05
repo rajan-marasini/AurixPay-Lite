@@ -1,0 +1,1076 @@
+openapi: 3.0.3
+info:
+  description: REST API for AurixPay Lite (Account/Transaction Service & Audit/Notification
+    Service). Generated automatically from Gin routes and Go DTO structs.
+  title: AurixPay Lite API
+  version: 1.0.0
+servers:
+- description: Current origin
+  url: /
+- description: Account service (local dev)
+  url: http://localhost:8000
+- description: Audit service (local dev)
+  url: http://localhost:8001
+- description: HTTPS reverse proxy (Docker)
+  url: https://localhost
+paths:
+  /api/v1/audit-logs:
+    get:
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalOpenapiPaginatedAuditLogs'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+      security:
+      - BearerAuth: []
+      servers:
+      - description: Audit service (local dev)
+        url: http://localhost:8001
+      - description: Current origin (reverse proxy)
+        url: /
+      summary: List asynchronous transfer audit logs (audit-service)
+      tags:
+      - Staff - Audit Service
+  /api/v1/auth/login:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthLoginRequest'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAuthLoginResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+      summary: Authenticate user and issue JWT
+      tags:
+      - Auth
+  /api/v1/auth/logout:
+    post:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiMessageEnvelope'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+      summary: Clear session cookie and sign out
+      tags:
+      - Auth
+  /api/v1/auth/me:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAuthProfileResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+      security:
+      - BearerAuth: []
+      summary: Get authenticated user profile
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRegisterRequest'
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAuthRegisterResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Conflict
+      summary: Register a new customer account
+      tags:
+      - Auth
+  /api/v1/beneficiaries:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesBeneficiaryBeneficiaryResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+      security:
+      - BearerAuth: []
+      summary: List saved beneficiaries
+      tags:
+      - Customer - Beneficiaries
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeneficiaryCreateBeneficiaryRequest'
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesBeneficiaryBeneficiaryResponseType2'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Conflict
+      security:
+      - BearerAuth: []
+      summary: Add a saved beneficiary
+      tags:
+      - Customer - Beneficiaries
+  /api/v1/beneficiaries/{id}:
+    delete:
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiMessageEnvelope'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Delete an owned beneficiary
+      tags:
+      - Customer - Beneficiaries
+  /api/v1/dashboard:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAccountDashboardResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Get customer balance and last 5 transactions (Redis-cached)
+      tags:
+      - Customer - Account
+  /api/v1/notifications:
+    get:
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalOpenapiPaginatedNotifications'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+      security:
+      - BearerAuth: []
+      servers:
+      - description: Audit service (local dev)
+        url: http://localhost:8001
+      - description: Current origin (reverse proxy)
+        url: /
+      summary: List customer transfer notifications (audit-service)
+      tags:
+      - Customer - Notifications (Audit Service)
+  /api/v1/notifications/{id}/read:
+    patch:
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiMessageEnvelope'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      servers:
+      - description: Audit service (local dev)
+        url: http://localhost:8001
+      - description: Current origin (reverse proxy)
+        url: /
+      summary: Mark a notification as read (audit-service)
+      tags:
+      - Customer - Notifications (Audit Service)
+  /api/v1/staff/transactions:
+    get:
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      - in: query
+        name: min_amount
+        schema:
+          format: double
+          type: number
+      - in: query
+        name: max_amount
+        schema:
+          format: double
+          type: number
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionPaginatedTransactionsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+      security:
+      - BearerAuth: []
+      summary: Filter all transactions by status, date range, and amount range
+      tags:
+      - Staff - Review
+  /api/v1/staff/transactions/{id}/approve:
+    patch:
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionTransactionResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Approve a transaction
+      tags:
+      - Staff - Review
+  /api/v1/staff/transactions/{id}/flag:
+    patch:
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionTransactionResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Flag a transaction for review
+      tags:
+      - Staff - Review
+  /api/v1/transactions:
+    get:
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionPaginatedTransactionsResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: List and search customer transactions (OpenSearch-backed)
+      tags:
+      - Customer - Transactions
+  /api/v1/transfers:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreateTransferRequest'
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionTransactionResponse'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Unprocessable Entity
+      security:
+      - BearerAuth: []
+      summary: Send money to a saved beneficiary
+      tags:
+      - Customer - Transactions
+  /health:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenapiHealthResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareErrorResponse'
+          description: Service Unavailable
+      summary: Service health check
+      tags:
+      - System
+components:
+  schemas:
+    AccountAccountSummary:
+      properties:
+        account_number:
+          type: string
+        balance:
+          format: double
+          type: number
+        currency:
+          type: string
+        id:
+          type: string
+      type: object
+    AccountDashboardResponse:
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountAccountSummary'
+        recent_transactions:
+          items:
+            $ref: '#/components/schemas/AccountRecentTransaction'
+          nullable: true
+          type: array
+      type: object
+    AccountRecentTransaction:
+      properties:
+        amount:
+          format: double
+          type: number
+        beneficiary_account_number:
+          type: string
+        beneficiary_id:
+          nullable: true
+          type: string
+        beneficiary_name:
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        currency:
+          type: string
+        description:
+          type: string
+        id:
+          type: string
+        reference_number:
+          type: string
+        status:
+          type: string
+      type: object
+    AuthLoginRequest:
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      type: object
+    AuthLoginResponse:
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/AuthProfileResponse'
+      type: object
+    AuthProfileResponse:
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        email:
+          type: string
+        full_name:
+          type: string
+        id:
+          type: string
+        is_active:
+          type: boolean
+        role:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      type: object
+    AuthRegisterRequest:
+      properties:
+        email:
+          type: string
+        full_name:
+          type: string
+        password:
+          type: string
+      type: object
+    AuthRegisterResponse:
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        email:
+          type: string
+        full_name:
+          type: string
+        id:
+          type: string
+        is_active:
+          type: boolean
+        role:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      type: object
+    BeneficiaryBeneficiaryResponse:
+      properties:
+        account_number:
+          type: string
+        bank_name:
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      type: object
+    BeneficiaryCreateBeneficiaryRequest:
+      properties:
+        account_number:
+          type: string
+        bank_name:
+          type: string
+        name:
+          type: string
+      type: object
+    MiddlewareErrorResponse:
+      properties:
+        error:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiAuditLogItem:
+      properties:
+        actor_user_id:
+          type: string
+        amount:
+          format: double
+          type: number
+        created_at:
+          format: date-time
+          type: string
+        currency:
+          type: string
+        event_type:
+          type: string
+        id:
+          type: string
+        reference_number:
+          type: string
+        summary:
+          type: string
+        transaction_id:
+          type: string
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAccountDashboardResponse:
+      properties:
+        data:
+          $ref: '#/components/schemas/AccountDashboardResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAuthLoginResponse:
+      properties:
+        data:
+          $ref: '#/components/schemas/AuthLoginResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAuthProfileResponse:
+      properties:
+        data:
+          $ref: '#/components/schemas/AuthProfileResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesAuthRegisterResponse:
+      properties:
+        data:
+          $ref: '#/components/schemas/AuthRegisterResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesBeneficiaryBeneficiaryResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/BeneficiaryBeneficiaryResponse'
+          nullable: true
+          type: array
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesBeneficiaryBeneficiaryResponseType2:
+      properties:
+        data:
+          $ref: '#/components/schemas/BeneficiaryBeneficiaryResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionPaginatedTransactionsResponse:
+      properties:
+        data:
+          $ref: '#/components/schemas/TransactionPaginatedTransactionsResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalModulesTransactionTransactionResponse:
+      properties:
+        data:
+          $ref: '#/components/schemas/TransactionTransactionResponse'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalOpenapiPaginatedAuditLogs:
+      properties:
+        data:
+          $ref: '#/components/schemas/OpenapiPaginatedAuditLogs'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiDataEnvelopeGithubComRajanMarasiniAurixPayLiteAccountServiceInternalOpenapiPaginatedNotifications:
+      properties:
+        data:
+          $ref: '#/components/schemas/OpenapiPaginatedNotifications'
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiHealthResponse:
+      properties:
+        opensearch:
+          type: string
+        redis:
+          type: string
+        status:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiMessageEnvelope:
+      properties:
+        message:
+          type: string
+        success:
+          type: boolean
+      type: object
+    OpenapiNotificationItem:
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        is_read:
+          type: boolean
+        message:
+          type: string
+        title:
+          type: string
+        transaction_id:
+          type: string
+        user_id:
+          type: string
+      type: object
+    OpenapiPaginatedAuditLogs:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/OpenapiAuditLogItem'
+          nullable: true
+          type: array
+        pagination:
+          $ref: '#/components/schemas/TransactionPaginationMeta'
+      type: object
+    OpenapiPaginatedNotifications:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/OpenapiNotificationItem'
+          nullable: true
+          type: array
+        pagination:
+          $ref: '#/components/schemas/TransactionPaginationMeta'
+      type: object
+    TransactionCreateTransferRequest:
+      properties:
+        amount:
+          format: double
+          type: number
+        beneficiary_id:
+          type: string
+        description:
+          type: string
+      type: object
+    TransactionPaginatedTransactionsResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/TransactionTransactionResponse'
+          nullable: true
+          type: array
+        pagination:
+          $ref: '#/components/schemas/TransactionPaginationMeta'
+      type: object
+    TransactionPaginationMeta:
+      properties:
+        limit:
+          type: integer
+        page:
+          type: integer
+        total:
+          format: int64
+          type: integer
+        total_pages:
+          type: integer
+      type: object
+    TransactionTransactionResponse:
+      properties:
+        amount:
+          format: double
+          type: number
+        beneficiary_account_number:
+          type: string
+        beneficiary_id:
+          nullable: true
+          type: string
+        beneficiary_name:
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        currency:
+          type: string
+        description:
+          type: string
+        id:
+          type: string
+        reference_number:
+          type: string
+        reviewed_at:
+          format: date-time
+          nullable: true
+          type: string
+        reviewed_by:
+          nullable: true
+          type: string
+        sender_account_id:
+          type: string
+        status:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      type: object
+  securitySchemes:
+    BearerAuth:
+      bearerFormat: JWT
+      description: Bearer JWT issued by POST /api/v1/auth/login
+      scheme: bearer
+      type: http
