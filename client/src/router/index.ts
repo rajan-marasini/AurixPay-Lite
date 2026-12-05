@@ -2,10 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { UserRole } from '@/types/api'
+import BeneficiariesView from '@/views/BeneficiariesView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import HomePlaceholderView from '@/views/HomePlaceholderView.vue'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
+import TransferView from '@/views/TransferView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -48,13 +50,13 @@ const router = createRouter({
         {
           path: 'beneficiaries',
           name: 'beneficiaries',
-          component: HomePlaceholderView,
+          component: BeneficiariesView,
           meta: { requiresAuth: true, role: 'customer' },
         },
         {
           path: 'transfer',
           name: 'transfer',
-          component: HomePlaceholderView,
+          component: TransferView,
           meta: { requiresAuth: true, role: 'customer' },
         },
         {

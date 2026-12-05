@@ -3,6 +3,7 @@ interface Props {
   id: string
   label: string
   type?: string
+  step?: string
   placeholder?: string
   autocomplete?: string
   error?: string
@@ -11,13 +12,14 @@ interface Props {
 
 withDefaults(defineProps<Props>(), {
   type: 'text',
+  step: undefined,
   placeholder: '',
   autocomplete: 'off',
   error: '',
   disabled: false,
 })
 
-const model = defineModel<string>({ default: '' })
+const model = defineModel<string | number>({ default: '' })
 </script>
 
 <template>
@@ -29,6 +31,7 @@ const model = defineModel<string>({ default: '' })
       :id="id"
       v-model="model"
       :type="type"
+      :step="step"
       :placeholder="placeholder"
       :autocomplete="autocomplete"
       :disabled="disabled"
