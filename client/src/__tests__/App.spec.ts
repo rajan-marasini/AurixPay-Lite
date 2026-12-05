@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import App from '../App.vue'
 import router from '../router'
+import { staffFilterSchema } from '../schemas/staff'
 import { createTransferSchema } from '../schemas/transfer'
 import LoginView from '../views/LoginView.vue'
 
@@ -50,5 +51,25 @@ describe('App & Auth views', () => {
       description: 'Rent',
     })
     expect(valid.success).toBe(true)
+  })
+
+  it('validates staff date and amount range filters', () => {
+    const invertedAmounts = staffFilterSchema.safeParse({
+      status: 'flagged',
+      from: '2026-12-01',
+      to: '2026-12-05',
+      minAmount: 500,
+      maxAmount: 100,
+    })
+    expect(invertedAmounts.success).toBe(false)
+
+    const validFilters = staffFilterSchema.safeParse({
+      status: 'completed',
+      from: '2026-12-01',
+      to: '2026-12-05',
+      minAmount: 50,
+      maxAmount: 1000,
+    })
+    expect(validFilters.success).toBe(true)
   })
 })

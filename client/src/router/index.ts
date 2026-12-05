@@ -4,9 +4,10 @@ import { useAuthStore } from '@/stores/auth'
 import type { UserRole } from '@/types/api'
 import BeneficiariesView from '@/views/BeneficiariesView.vue'
 import DashboardView from '@/views/DashboardView.vue'
-import HomePlaceholderView from '@/views/HomePlaceholderView.vue'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
+import StaffAuditLogsView from '@/views/StaffAuditLogsView.vue'
+import StaffTransactionsView from '@/views/StaffTransactionsView.vue'
 import TransactionsView from '@/views/TransactionsView.vue'
 import TransferView from '@/views/TransferView.vue'
 
@@ -69,13 +70,13 @@ const router = createRouter({
         {
           path: 'staff/transactions',
           name: 'staff-transactions',
-          component: HomePlaceholderView,
+          component: StaffTransactionsView,
           meta: { requiresAuth: true, role: 'staff' },
         },
         {
           path: 'staff/audit-logs',
           name: 'staff-audit-logs',
-          component: HomePlaceholderView,
+          component: StaffAuditLogsView,
           meta: { requiresAuth: true, role: 'staff' },
         },
       ],
