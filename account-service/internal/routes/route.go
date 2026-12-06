@@ -17,7 +17,7 @@ func RegisterRoutes(r *gin.Engine, db *gorm.DB, rdb *redis.Client, searchClient 
 	v1 := api.Group("/v1")
 
 	authGroup := v1.Group("/auth")
-	auth.RegisterAuthRoute(authGroup, db, cfg)
+	auth.RegisterAuthRoute(authGroup, db, rdb, cfg)
 
 	account.RegisterDashboardRoutes(v1.Group("/dashboard"), db, rdb, cfg)
 	beneficiary.RegisterBeneficiaryRoutes(v1.Group("/beneficiaries"), db, cfg)

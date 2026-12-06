@@ -9,7 +9,6 @@ import (
 	"syscall"
 
 	"github.com/joho/godotenv"
-	"github.com/lmittmann/tint"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/app"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/config"
 	"github.com/rajan-marasini/AurixPay-Lite/account-service/internal/database"
@@ -17,8 +16,7 @@ import (
 )
 
 func main() {
-	// Setting up logger with tinted handler
-	slog.SetDefault(slog.New(tint.NewTextHandler(os.Stdout, nil)))
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
 	// Loading environment variables
 	if err := godotenv.Load(); err != nil {

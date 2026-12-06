@@ -10,7 +10,6 @@ import (
 	"syscall"
 
 	"github.com/joho/godotenv"
-	"github.com/lmittmann/tint"
 	"github.com/rajan-marasini/AurixPay-Lite/audit-service/internal/app"
 	"github.com/rajan-marasini/AurixPay-Lite/audit-service/internal/config"
 	"github.com/rajan-marasini/AurixPay-Lite/audit-service/internal/consumer"
@@ -18,7 +17,7 @@ import (
 )
 
 func main() {
-	slog.SetDefault(slog.New(tint.NewTextHandler(os.Stdout, nil)))
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
 	if err := godotenv.Load(); err != nil {
 		slog.Warn("Failed to load environment variables", "error", err.Error())

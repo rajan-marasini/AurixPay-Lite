@@ -125,7 +125,7 @@ var knownRouteSpecs = map[string]routeSpec{
 		req:         []any{new(auth.LoginRequest)},
 		successCode: http.StatusOK,
 		resp:        new(DataEnvelope[auth.LoginResponse]),
-		errCodes:    []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden},
+		errCodes:    []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusTooManyRequests},
 	},
 	"POST /api/v1/auth/logout": {
 		tag:         "Auth",
