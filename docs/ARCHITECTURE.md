@@ -75,6 +75,7 @@ Full DDL is provided in [docs/schema.sql](schema.sql). Both services share a sin
   - `notifications`: unique `(user_id, transaction_id)` for idempotent sender/recipient alerts.
 
 ### Key Indexes
+
 1. **`idx_transactions_sender_created` on `transactions (sender_account_id, created_at DESC)`**: Satisfies both `GET /api/v1/dashboard` ("last 5 transactions") and paginated `GET /api/v1/transactions` via an index scan in reverse chronological order without sorting all customer rows.
 2. **`idx_transactions_status_created` on `transactions (status, created_at DESC)`**: Accelerates staff review filtering by status (`flagged` / `approved` / `completed`) ordered newest-first.
 3. **`idx_transactions_amount` & `idx_transactions_created_at`**: Support staff amount-range (`min_amount` / `max_amount`) and date-range (`from` / `to`) filters.
@@ -85,15 +86,18 @@ Full DDL is provided in [docs/schema.sql](schema.sql). Both services share a sin
 ## 4. Redis Caching, Rate Limiting & Queue Choice
 
 ### Caching & Invalidation
+
 - **Cached resource**: `GET /api/v1/dashboard` stores the serialized `DashboardResponse` under `dashboard:<user_id>` with a **5-minute TTL** (cache-aside).
 - **Invalidation**: Explicit `DEL` after DB commit whenever:
   1. A transfer completes (`dashboard:<sender_user_id>`, plus `dashboard:<recipient_user_id>` for internal AurixPay transfers).
   2. A staff member flags or approves a transaction (`dashboard:<owner_user_id>`).
-  Deleting rather than overwriting avoids out-of-order cache race conditions; if Redis is unavailable, `account-service` logs a warning and falls back to PostgreSQL.
+     Deleting rather than overwriting avoids out-of-order cache race conditions; if Redis is unavailable, `account-service` logs a warning and falls back to PostgreSQL.
 - **Login rate limiting**: `POST /api/v1/auth/login` enforces 10 requests/minute per client IP (`ratelimit:login:<ip>`) via `INCR` + `EXPIRE`, returning `429 Too Many Requests` with `Retry-After`.
 
 ### Why Redis Streams Instead of Kafka
-We chose **Redis Streams** (`XADD`, `XREADGROUP`, `XACK`) over Apache Kafka for three practical reasons:
+
+I chose **Redis Streams** (`XADD`, `XREADGROUP`, `XACK`) over Apache Kafka for three practical reasons:
+
 1. **Host memory budget**: Development and evaluation run the full stack (`PostgreSQL` + `Redis` + JVM-based `OpenSearch` + two Go services + Nginx) on an **8 GB RAM** machine. Running a second JVM broker for Kafka alongside OpenSearch introduces heavy memory contention and slow container startup.
 2. **Operational simplicity**: Redis is already required for dashboard caching; reusing Redis Streams keeps `docker compose up --build` fast and reliable without extra broker bootstrap coordination.
 3. **Consumer-group durability**: Unlike Pub/Sub, Redis Streams persists an append-only log (`MAXLEN ~ 10000`) with consumer groups and a Pending Entries List (`PEL`). On startup, `audit-service` drains pending messages (`"0"`) before reading new arrivals (`">"`), only calling `XACK` after its PostgreSQL transaction commits with `ON CONFLICT DO NOTHING`.
@@ -104,13 +108,14 @@ We chose **Redis Streams** (`XADD`, `XREADGROUP`, `XACK`) over Apache Kafka for 
 ## 5. OpenSearch Indexing & Sync Strategy
 
 Customer search (`GET /api/v1/transactions?q=...`) queries the `transactions` OpenSearch index:
+
 1. **Startup backfill (`SyncTransactionsFromDB`)**: On boot, `account-service` ensures the `transactions` index mapping exists and bulk-upserts (`POST /_bulk?refresh=true`) existing PostgreSQL rows—making seeded transactions immediately searchable.
 2. **Write-through sync**: Whenever `Transfer` creates a transaction or `ReviewTransaction` updates its status (`flagged` / `approved`), `account-service` upserts `/transactions/_doc/<tx_id>?refresh=wait_for` using the transaction UUID as `_id` (idempotent).
 3. **Tenant-isolated search & fallback**: Queries apply a strict `term` filter on `sender_account_id` and match across `beneficiary_name`, `reference_number`, formatted `amount_text` (`"125.50"`), and numeric `amount`. If OpenSearch is unreachable, `account-service` logs a warning and falls back transparently to parameterized PostgreSQL `ILIKE` queries.
 
 ---
 
-## 6. Assumptions, Known Limitations & What We Would Improve Next
+## 6. Assumptions, Known Limitations & What I Would Improve Next
 
 - **Assumptions**:
   - Single-currency (`USD`) customer accounts (one primary wallet per customer; newly registered users start at `$0.00` while seeded customers start with funded balances).
