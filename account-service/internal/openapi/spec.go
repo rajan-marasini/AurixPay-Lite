@@ -271,7 +271,7 @@ var auditServiceRoutes = []struct {
 }
 
 // BuildSpec inspects registered Gin routes and reflects Go DTO structs into an OpenAPI 3.0.3 spec.
-func BuildSpec(routes gin.RoutesInfo) (*openapi3.Spec, error) {
+func BuildSpec(routes gin.RoutesInfo, useGatewayOrigin bool) (*openapi3.Spec, error) {
 	reflector := openapi3.NewReflector()
 	reflector.Spec.SetTitle("AurixPay Lite API")
 	reflector.Spec.SetVersion("1.0.0")
@@ -312,13 +312,15 @@ func BuildSpec(routes gin.RoutesInfo) (*openapi3.Spec, error) {
 		if err := addOperation(reflector, ar.method, ar.path, ar.spec); err != nil {
 			return nil, err
 		}
-		_ = reflector.Spec.SetupOperation(ar.method, ar.path, func(op *openapi3.Operation) error {
-			op.WithServers(
-				*(new(openapi3.Server).WithURL("http://localhost:8001").WithDescription("Audit service (local dev)")),
-				*(new(openapi3.Server).WithURL("/").WithDescription("Current origin (reverse proxy)")),
-			)
-			return nil
-		})
+		if !useGatewayOrigin {
+			_ = reflector.Spec.SetupOperation(ar.method, ar.path, func(op *openapi3.Operation) error {
+				op.WithServers(
+					*(new(openapi3.Server).WithURL("http://localhost:8001").WithDescription("Audit service (local dev)")),
+					*(new(openapi3.Server).WithURL("/").WithDescription("Current origin (reverse proxy)")),
+				)
+				return nil
+			})
+		}
 	}
 
 	return reflector.Spec, nil
@@ -388,7 +390,7 @@ const swaggerHTML = `<!DOCTYPE html>
 </html>`
 
 func RegisterDocsRoutes(r *gin.Engine, syncFiles bool) {
-	spec, err := BuildSpec(r.Routes())
+	spec, err := BuildSpec(r.Routes(), !syncFiles)
 	if err != nil {
 		slog.Warn("Failed to build OpenAPI spec", "error", err.Error())
 		return
